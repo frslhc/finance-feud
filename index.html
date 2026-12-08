@@ -393,6 +393,7 @@ body{--tv:"FFArchivo","Arial Narrow",Arial,sans-serif;--tvnum:Arial,"Helvetica N
 #intro .intro-go{font-size:calc(var(--u)*2.2);color:#ffd98a;margin-top:calc(var(--u)*1.6)}
 
 /* ===== how to play ===== */
+#win .go{margin-top:calc(var(--u)*2.5);font:800 calc(var(--u)*1.8)/1 var(--disp);text-transform:uppercase;letter-spacing:.1em;background:var(--gold);color:#1a1200;border:0;border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.9) calc(var(--u)*3);cursor:pointer}
 #rules{background:rgba(3,4,10,.985);z-index:11}
 #rules .panel{width:min(calc(var(--u)*80),94vw);font-family:"Barlow",sans-serif;color:#fff}
 #rules h2{font:800 calc(var(--u)*3)/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;color:var(--gold);text-align:center;margin-bottom:calc(var(--u)*1.8)}
@@ -481,6 +482,7 @@ body{--tv:"FFArchivo","Arial Narrow",Arial,sans-serif;--tvnum:Arial,"Helvetica N
   <button data-k="p"><kbd>P</kbd>Prev</button>
   <button data-k="n"><kbd>N</kbd>Next round</button>
   <button data-k="t"><kbd>T</kbd>Teams</button>
+  <button data-k="g"><kbd>G</kbd>New game</button>
   <button data-k="e"><kbd>E</kbd>Edit questions</button>
   <button data-k="f"><kbd>F</kbd>Fullscreen</button>
   <button data-k="h"><kbd>H</kbd>Hide bar</button>
@@ -511,7 +513,8 @@ body{--tv:"FFArchivo","Arial Narrow",Arial,sans-serif;--tvnum:Arial,"Helvetica N
     <div class="win-kicker">Final score</div>
     <h1 id="winTitle"></h1>
     <div id="winScores"></div>
-    <div class="hint">Esc to close · E → New game to play again</div>
+    <button class="go" id="winNew">New game</button>
+    <div class="hint">Esc to close · G = new game</div>
   </div>
 </div>
 <div class="overlay" id="setup">
@@ -827,10 +830,12 @@ $('saveBtn').onclick = () => {
 };
 $('exBtn').onclick = () => { $('qtext').value = DEFAULT; };
 if (window.GAME_TEXT) $('exBtn').textContent = 'Restore game questions';
-$('newBtn').onclick = () => {
-  if (!confirm('Reset both scores to 0 and go back to round 1?')) return;
+function newGame(){
+  if (!confirm('Start a new game? Both scores go back to 0 and the game restarts at round 1.')) return;
   stopSfx('win'); countTok[0]++; countTok[1]++; cfg.scores = [0,0]; cfg.idx = 0; save(); newRound(); lastAward = null; closeEditor(); $('win').classList.remove('show'); render(); openSetup();
-};
+}
+$('newBtn').onclick = newGame;
+$('winNew').onclick = newGame;
 $('cancelBtn').onclick = closeEditor;
 
 /* ---------- input ---------- */
@@ -845,6 +850,7 @@ function act(k){
     case 'q': $('question').classList.toggle('hide'); break;
     case 'n': next(); break;
     case 'p': prev(); break;
+    case 'g': newGame(); break;
     case 'e': openEditor(); break;
     case 't': openSetup(); break;
     case 'f': fullscreen(); break;
@@ -897,7 +903,7 @@ document.addEventListener('keydown', e => {
   }
   if ($('editor').classList.contains('show')) { if (e.key === 'Escape') closeEditor(); return; }
   if (e.target.isContentEditable) { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.target.blur(); } return; }
-  if ($('win').classList.contains('show')) { if (e.key === 'Escape' || e.key === 'Enter') $('win').classList.remove('show'); return; }
+  if ($('win').classList.contains('show')) { if (e.key === 'Escape' || e.key === 'Enter') $('win').classList.remove('show'); else if (e.key.toLowerCase() === 'g') newGame(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (/^[1-8]$/.test(k)) reveal(+k - 1, false); else act(k);
